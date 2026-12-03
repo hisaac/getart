@@ -1,52 +1,32 @@
-[tasks.bootstrap]
-alias = "up"
-run = ["hk install --mise", { task = "update-hk-import" }, "uv sync"]
-
-[tasks.update]
-alias = ["upd"]
-run = [
-  "mise upgrade",
-  "mise exec -- uv sync --upgrade",
-  { task = "update-hk-import" },
-]
-
-[tasks.upgrade]
-alias = ["upg"]
-run = [
-  "mise upgrade --bump",
-  "mise exec -- uv sync --upgrade",
-  { task = "update-hk-import" },
-]
-
-[tasks.run]
+[run]
 alias = ["getart", "r"]
 run = "uv run python -m getart.cli"
 
-[tasks.build]
+[build]
 alias = "b"
 run = "uv build"
 
-[tasks.test]
+[test]
 alias = "t"
 run = "uv run pytest --verbose tests/unit tests/integration"
 
-[tasks."test:unit"]
+["test:unit"]
 alias = ["tu", "ut"]
 run = "uv run pytest --verbose tests/unit"
 
-[tasks."test:integration"]
+["test:integration"]
 alias = ["ti", "it"]
 run = "uv run pytest --verbose tests/integration"
 
-[tasks.check]
+[check]
 alias = ["lint", "chk"]
 run = "hk check --all"
 
-[tasks.fix]
+[fix]
 alias = ["format"]
 run = "hk fix --all"
 
-[tasks.clean]
+[clean]
 run = [
   "rm -rf dist",
   "rm -rf build",
@@ -56,6 +36,6 @@ run = [
   "find . -name '__pycache__' -type d -prune -exec rm -rf {} +",
 ]
 
-[tasks.nuke]
+[nuke]
 depends = ["clean"]
 run = ["rm -rf .venv", "uv cache prune"]

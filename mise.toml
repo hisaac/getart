@@ -18,13 +18,33 @@ yamlfmt = "latest"
 shfmt = "latest"
 
 [hooks]
-postinstall = '''
-if [ "$CI" != "true" ]; then
-  mise run bootstrap
-fi
-'''
+postinstall = { task = "bootstrap" }
 
 # Tasks
 
 [task_config]
-includes = ["scripts", "mise-tasks.toml"]
+includes = ["mise-tasks.toml"]
+
+[tasks.bootstrap]
+alias = "up"
+run = ["hk install --mise", { task = "update-hk-import" }, "uv sync"]
+
+[tasks.update]
+alias = ["upd"]
+run = [
+  "mise upgrade",
+  "mise exec -- uv sync --upgrade",
+  { task = "update-hk-import" },
+]
+
+[tasks.upgrade]
+alias = ["upg"]
+run = [
+  "mise upgrade --bump",
+  "mise exec -- uv sync --upgrade",
+  { task = "update-hk-import" },
+]
+
+[tasks.update-hk-import]
+skip_if = '[ "${CI:-}" = "true" ]'
+run = "./scripts/update-hk-import.bash"
