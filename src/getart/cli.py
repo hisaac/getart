@@ -19,7 +19,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Fetch high-quality Apple Music artwork and motion assets."
     )
-    parser.add_argument("url", help="Apple Music URL to inspect.")
+    parser.add_argument("urls", nargs="+", help="Apple Music URLs to inspect.")
     parser.add_argument(
         "--print-only",
         action="store_true",
@@ -59,13 +59,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     args = parser.parse_args(args_list)
 
+    status = 0
+    for url in args.urls:
+        if len(args.urls) > 1:
+            print(url)
+        status = max(status, _process_url(url, args.print_only))
+    return status
+
+
+def _process_url(url: str, print_only: bool) -> int:
     try:
-        validate_url(args.url)
-    except InvalidURLError as exc:
+        validate_url(url)
+    except (InvalidURLError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
 
-    normalized_url = normalize_url(args.url)
+    normalized_url = normalize_url(url)
 
     try:
         assets: ArtworkAssets = fetch_artwork_assets(normalized_url)
@@ -84,7 +93,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     for label, asset_url in output.items():
         print(f"{label} URL: {asset_url}")
-        if not args.print_only:
+        if not print_only:
             _open_asset(asset_url)
 
     return 0

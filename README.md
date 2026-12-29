@@ -28,6 +28,11 @@ $ getart <apple-music-url>
 
 The command prints any discovered artwork URLs and opens them in your default browser/player.
 
+Pass multiple URLs to process them in order, for example
+`getart --print-only <first-url> <second-url>`. Each group of results starts
+with its input URL. A failure does not stop the remaining URLs. The command
+exits with 2 if any fetch fails, 1 for invalid input alone, or 0 on success.
+
 ## Development
 
 - Format / lint: handled by your editor or additional tools of choice.
